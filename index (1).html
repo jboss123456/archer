@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Archer</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Archer"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1a070d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fbf3ee;--soft:#e3c5c3;--go:#2fbf71;--end:#ef4338}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#1a070d;color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}[hidden]{display:none!important}
+.app{position:relative;height:100%;max-width:520px;margin:auto;display:grid;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 22px);background:radial-gradient(120% 60% at 50% 34%,#8a2440 0,#4c1024 48%,#1a070d 100%)}
+.tabs{display:flex;gap:6px;justify-content:center;font-size:14px}.tabs button{min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft)}.tabs [aria-pressed=true]{background:#ffffff24;color:#fff}
+.who{text-align:center;padding-top:clamp(12px,4vh,40px)}h1{font-size:clamp(38px,11vw,50px);line-height:1.05;font-weight:600;margin:0}#status{margin:8px 0 0;font-size:18px;color:var(--soft);font-variant-numeric:tabular-nums}
+.stage{display:grid;place-content:center;justify-items:center;gap:18px;padding:12px 0}.mark{position:relative;width:min(52vw,25vh,220px);aspect-ratio:1}.orb{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:7%;background:radial-gradient(circle at 34% 26%,#ffd9cf 0,#f08a86 30%,#c23a5c 62%,#7a1838 100%);box-shadow:inset 0 -14px 34px #3d0a1e80,inset 0 6px 18px #ffffff40}
+.orb b{width:6%;height:12%;border-radius:20px;background:#fff;will-change:transform}.orb b:nth-child(2),.orb b:nth-child(4){height:20%}.orb b:nth-child(3){height:30%}.orb{will-change:transform}#halo{position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,#ff9f9a90 42%,#ff6f8a40 58%,transparent 71%);opacity:0;will-change:transform,opacity}
+.mark i{position:absolute;inset:0;border-radius:50%;border:2px solid #ffb9b9;opacity:0}.ring i{animation:r 2.4s ease-out infinite}.ring i+i{animation-delay:1.2s}@keyframes r{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+.live #status{font-size:27px;font-weight:500;color:var(--ink);margin-top:4px}#state{margin:2px 0 0;font-size:15px;color:var(--soft);min-height:21px}.live .mark{width:min(46vw,22vh,200px)}
+#you{margin:0 -24px 14px}#you canvas{display:block;width:100%;height:84px}#you p{margin:0;text-align:center;font-size:14px;color:var(--soft)}
+#cap{margin:0;height:4.05em;line-height:1.35;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:17px;max-width:280px}
+.row{display:flex;justify-content:space-around}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 10px}
+.b{display:grid;justify-items:center;gap:8px;font-size:15px}.b span{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#ffffff26}.b svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.b[aria-pressed=true] span{background:var(--ink);color:#4c1024}.go span{background:var(--go)}.end span{background:var(--end)}.b.end svg.h{transform:rotate(135deg)}
+.note{text-align:center;font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:400}
+@media(max-height:640px){#you canvas{height:44px}#you{margin-bottom:6px}.stage{gap:8px;padding:4px 0}.who{padding-top:4px}h1{font-size:32px}.live .mark{width:18vh}.b span{width:58px;height:58px}.grid{gap:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{overflow:hidden;grid-template-rows:auto minmax(0,1fr) auto}
+.app::before{content:"";position:absolute;inset:-30%;z-index:0;background:radial-gradient(38% 30% at 38% 40%,#c23a5c55,transparent 70%),radial-gradient(34% 28% at 66% 52%,#f08a8638,transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+.app>*{position:relative;z-index:1}@keyframes drift{to{transform:translate(6%,5%) rotate(14deg)}}
+h1{letter-spacing:-.02em}
+.app:not(.live) .orb{animation:breathe 5s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.035)}}
+.orb::after{content:"";position:absolute;inset:5% 16% 58%;border-radius:50%;background:linear-gradient(#ffffff6b,#ffffff00);filter:blur(5px)}
+.b span{transition:transform .16s,background .2s;box-shadow:inset 0 0 0 1px #ffffff1f,0 10px 26px #0006}.b:active span{transform:scale(.92)}
+.go span{width:80px;height:80px;box-shadow:inset 0 0 0 1px #ffffff40,0 12px 40px #2fbf7159}.end span{box-shadow:inset 0 0 0 1px #ffffff40,0 12px 34px #ef433859}
+#pLive{align-items:start}.live header,.live footer,.live .stage{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+</style></head><body>
+<main class="app">
+<header class="who"><h1>Archer</h1><p id="status">Your assistant</p><p id="state" aria-live="polite"></p></header>
+<div class="stage"><div class="mark" id="mark"><div id="halo"></div><i></i><i></i><div class="orb"><b></b><b></b><b></b><b></b><b></b></div></div><p id="cap" hidden><span></span></p></div>
+<footer>
+<div id="you" hidden><canvas id="wave" aria-hidden="true"></canvas><p id="youT">You</p></div>
+<div class="row" id="pHome"><button class="b go" id="call"><span><svg viewBox="0 0 24 24"><use href="#ph"/></svg></span><b id="callT">Call Archer</b></button></div>
+<div class="grid" id="pLive" hidden>
+<button class="b" id="mute" aria-pressed="false"><span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg></span>Mute</button>
+<button class="b end" id="end"><span><svg class="h" viewBox="0 0 24 24"><use href="#ph"/></svg></span>End</button>
+<button class="b" id="cc" aria-pressed="true"><span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg></span>Captions</button></div>
+<p class="note" id="note"></p></footer>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ph" viewBox="0 0 24 24"><path d="M6.600 3.500 9.500 4l1.500 4.500-2 1.700a12 12 0 0 0 4.800 4.800l1.700-2 4.500 1.500.500 2.900a2 2 0 0 1-2 2.300A16 16 0 0 1 4.300 5.500a2 2 0 0 1 2.300-2z" fill="currentColor" stroke="none"/></symbol></svg>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js" onerror="0"></script>
+<script>{
+const $=i=>document.getElementById(i),URL_='wss://archer-c8y06cf4.livekit.cloud',LK=self.LivekitClient,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// The private key is the part of the link after #. It stays on this phone and is never sent to the website's host.
+const key=location.hash.slice(1),bars=[...document.querySelectorAll('.orb b')],app=document.querySelector('.app');
+let room,t,wait,t0=0,on=false,ctx,ring,raf,lock,him,me,H=0,M=0,mood='';
+const say=m=>$('status').textContent=m,note=m=>$('note').textContent=m||'',state=m=>{if($('state').textContent!==m)$('state').textContent=m};
+const time=()=>{const s=(Date.now()-t0)/1000|0,h=s/3600|0;return(h?h+':'+String((s/60|0)%60).padStart(2,'0'):(s/60|0))+':'+String(s%60).padStart(2,'0')};
+const clip=x=>x.length<96?x:'…'+x.slice(-95).replace(/^\S*\s/,''),view=l=>{$('cap').hidden=!l||$('cc').getAttribute('aria-pressed')!=='true';$('pHome').hidden=l;$('pLive').hidden=$('you').hidden=!l;app.classList.toggle('live',l)};
+
+// Sound level meters: his voice drives the ball, yours drives the wave.
+const meter=k=>{try{const a=ctx.createAnalyser();a.fftSize=256;a.smoothingTimeConstant=.6;ctx.createMediaStreamSource(new MediaStream([k.mediaStreamTrack])).connect(a);const f=new Uint8Array(a.frequencyBinCount);
+ return()=>{a.getByteFrequencyData(f);return[2,4,7,12,20].map((x,i,q)=>{let n=0,e=q[i+1]||32;for(let j=x;j<e;j++)n+=f[j];return n/(e-x)/255})}}catch(e){return null}};
+const level=(m,p)=>{const b=m?m():[0,0,0,0,0],peak=Math.max(...b),srv=p?Math.min(1,(p.audioLevel||0)*2.2):0;return peak>.03?[Math.min(1,peak*1.25),b]:[srv,[.6,.85,1,.85,.6].map(x=>x*srv)]};
+const cv=$('wave'),g=cv.getContext('2d'),tone=[['#ffd9cf',1,.012,3.2,2.6],['#f08a86',.72,.017,-2.5,2],['#c23a5c',.55,.023,1.9,2]];
+const draw=now=>{raf=requestAnimationFrame(draw);const r=room;if(!r)return;const s=now/1000,other=[...r.remoteParticipants.values()][0],muted=$('mute').getAttribute('aria-pressed')==='true';
+ let[h,b]=level(him,other),[m]=muted?[0]:level(me,r.localParticipant);if(!on)h=0;H+=(h-H)*(h>H?.45:.14);M+=(m-M)*(m>M?.5:.12);
+ bars.forEach((e,i)=>e.style.transform='scaleY('+(on?.7+b[i]*2.3*Math.min(1,H*3)+Math.sin(s*2+i)*.08:1)+')');
+ document.querySelector('.orb').style.transform='scale('+(1+(calm?0:H*.09))+')';$('halo').style.opacity=Math.min(1,H*1.5);$('halo').style.transform='scale('+(.86+H*.34)+')';
+ const d=Math.min(3,devicePixelRatio||1),w=cv.clientWidth,q=cv.clientHeight;if(cv.width!==(w*d|0)){cv.width=w*d;cv.height=q*d}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,q);g.lineCap='round';
+ for(const[c,a,f,v,l]of tone){g.beginPath();g.strokeStyle=c;g.lineWidth=l;g.globalAlpha=muted?.3:.45+M*.55;for(let x=0;x<=w;x+=3){const e=Math.sin(Math.PI*x/w)**2,y=q/2+Math.sin(x*f*2.2+s*v*(calm?.4:1.6))*Math.cos(x*f*.7-s*v*.5)*e*a*(2+M*q*.46);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ if(on){say(time());const st=other&&other.attributes&&other.attributes['lk.agent.state'];if(H>.08)mood='Archer is speaking';else if(st==='thinking')mood='One moment…';else if(st!=='speaking')mood='Listening';state(mood)}
+ $('youT').textContent=muted?'You’re muted':M>.1?'You’re speaking':'You'};
+
+// A soft ringing sound while the call connects.
+const ringOn=()=>{const go=()=>{if(!ctx||ctx.state!=='running')return;const v=ctx.createGain(),n=ctx.currentTime;v.connect(ctx.destination);v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(.05,n+.05);v.gain.setValueAtTime(.05,n+1.1);v.gain.linearRampToValueAtTime(0,n+1.2);[440,480].forEach(f=>{const o=ctx.createOscillator();o.frequency.value=f;o.connect(v);o.start(n);o.stop(n+1.25)});ringOn.v=v};ring=setInterval(go,3000);setTimeout(()=>ring&&go(),150)};
+const ringOff=()=>{clearInterval(ring);ring=0;if(ringOn.v){ringOn.v.disconnect();ringOn.v=0}};
+const reset=m=>{clearInterval(t);clearTimeout(wait);cancelAnimationFrame(raf);ringOff();$('mark').classList.remove('ring');bars.forEach(e=>e.style.transform='');document.querySelector('.orb').style.transform='';$('halo').style.opacity=0;$('cap').hidden=true;$('cap').innerHTML='<span></span>';document.querySelectorAll('audio').forEach(a=>a.remove());$('mute').setAttribute('aria-pressed','false');lock&&lock.release().catch(()=>{});lock=him=me=null;H=M=0;ctx&&ctx.close().catch(()=>{});ctx=null;view(false);state(on?'Call lasted '+time():'');on=false;say(m||'Your assistant')};
+const end=m=>{const r=room;room=null;reset(m);r&&r.disconnect()};
+const start=()=>{if(on)return;on=true;clearTimeout(wait);ringOff();$('mark').classList.remove('ring');t0=Date.now();say('0:00')};
+const call=async()=>{if(room)return;note();state('');view(true);say('Calling…');$('mark').classList.add('ring');
+ const A=self.AudioContext||self.webkitAudioContext;ctx=A?new A():null;ctx&&ctx.resume().catch(()=>{});ringOn();
+ const r=room=new LK.Room({adaptiveStream:false,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}),E=LK.RoomEvent;raf=requestAnimationFrame(draw);
+ r.on(E.TrackSubscribed,k=>{if(k.kind==='audio'){const a=k.attach();a.setAttribute('playsinline','');document.body.append(a);if(ctx)him=meter(k)}});
+ r.on(E.LocalTrackPublished,p=>{if(ctx&&p.track&&p.track.kind==='audio')me=meter(p.track)});
+ r.on(E.ActiveSpeakersChanged,p=>{if(p.some(x=>!x.isLocal))start()});
+ r.on(E.TranscriptionReceived,(q,p)=>{if(p&&!p.isLocal){$('cap').firstChild.textContent=clip(q.map(x=>x.text).join(' '))}});
+ r.on(E.Disconnected,()=>{if(room===r&&r.joined){room=null;reset('Call ended')}});
+ wait=setTimeout(()=>{end('No answer');note('He didn’t wake up in time. Try once more.')},45000);
+ try{const go=r.startAudio();await r.connect(URL_,key);r.joined=true;await r.localParticipant.setMicrophoneEnabled(true);await go;navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{room===r?lock=l:l.release()}).catch(()=>{})}
+ catch(e){if(room!==r)return;end('Call failed');note(/denied|notallowed|permission/i.test(e.name+e.message)?'Allow the microphone for this page, then try again.':'Couldn’t connect. Check your internet and try again.')}};
+$('call').onclick=call;$('end').onclick=()=>end('Call ended');
+$('mute').onclick=async()=>{if(!room)return;const m=$('mute').getAttribute('aria-pressed')!=='true';await room.localParticipant.setMicrophoneEnabled(!m);$('mute').setAttribute('aria-pressed',m)};
+$('cc').onclick=()=>{const v=$('cc').getAttribute('aria-pressed')!=='true';$('cc').setAttribute('aria-pressed',v);$('cap').hidden=!v};
+if(!key||!LK){$('call').disabled=true;note(key?'Couldn’t load. Check your internet and reopen.':'Open this with your private link.')}
+}</script></body></html>
